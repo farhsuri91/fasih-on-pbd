@@ -527,7 +527,9 @@ body.terhad #vsw,body.terhad #mrail [data-v="mp"],body.terhad [data-m="dok"]{dis
 #umsg{font-size:13.5px;line-height:1.5;margin:8px 0;white-space:pre-line}#umsg.err{color:#D7263D;font-weight:600}
 .urow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
 .urow>div{min-width:0;overflow-wrap:anywhere}.urow small{display:block;color:var(--mute)}.urow .btn{flex:none;padding:6px 12px;font-size:12.5px}
+.ubtn{display:flex;gap:6px;flex:none}.urow .udel{color:#D7263D}#uedit:empty,#ubatal[hidden]{display:none}
 .urow.off>div{opacity:.5}
+@media(max-width:520px){.urow{flex-wrap:wrap}.ubtn{margin-left:auto}}
 @media(max-width:640px){.uform{grid-template-columns:1fr}}
 @media print{#akaun,#login,#uam{display:none!important}}
 </style>
@@ -1456,31 +1458,43 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".tfp").forEach(p=>p.hidden=true);document.querySelectorAll(".tfb").forEach(x=>x.setAttribute("aria-expanded","false"))}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ppop").hidden){pset(false);$("pbtn").focus()}});
 /* ---------- urus akaun (super admin; disemak semula oleh pelayan) ---------- */
-let UA=[];
-async function panggilAkaun(aksi,senarai){
-  const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({aksi,sid:SESI.sid,senarai})}),j=await r.json();
+let UA=[],UV=1,UEDIT="";
+async function panggilAkaun(aksi,data){
+  const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({aksi,sid:SESI.sid,...data})}),j=await r.json();
   if(j.error==="SESI_TAMAT")tamatSesi("Sesi log masuk telah tamat. Sila log masuk semula.");
   if(j.error)throw new Error(j.error);
   if(!j.akaun)throw new Error("Code.gs belum dikemas kini. Terapkan versi baharu.");
-  return j;
+  UV=j.v||1;return j;
 }
 function ucap(t,err){const m=$("umsg");m.textContent=t;m.className=err?"err":""}
 function namaSek(k){const s=(MC.pbd?MC.pbd.sek:[]).find(x=>x.kod===k);return s?s.nama:""}
 function lukisAkaun(){
   const q=$("ucari").value.trim().toLowerCase();
   const l=UA.filter(a=>!q||(a.emel+" "+a.kod+" "+namaSek(a.kod)+" "+a.peranan).toLowerCase().includes(q));
-  $("ulist").innerHTML=l.map(a=>`<div class="urow${a.aktif?"":" off"}"><div>${esc(a.emel)}<small>${esc(({super:"Super Admin",ppd:"Pegawai PPD",sekolah:"Sekolah"}[a.peranan]||a.peranan)+(a.kod?" · "+a.kod+" "+namaSek(a.kod):"")+(a.aktif?"":" · DISEKAT"))}</small></div>${a.emel===SESI.emel?"":`<button class="btn" type="button" data-e="${esc(a.emel)}">${a.aktif?"Sekat":"Aktifkan"}</button>`}</div>`).join("")||'<p class="unote">Tiada akaun sepadan.</p>';
+  $("ulist").innerHTML=l.map(a=>`<div class="urow${a.aktif?"":" off"}"><div>${esc(a.emel)}<small>${esc(({super:"Super Admin",ppd:"Pegawai PPD",sekolah:"Sekolah"}[a.peranan]||a.peranan)+(a.kod?" · "+a.kod+" "+namaSek(a.kod):"")+(a.aktif?"":" · DISEKAT"))}</small></div>${a.emel===SESI.emel?"":`<span class="ubtn">${UV>1?`<button class="btn" type="button" data-a="edit" data-e="${esc(a.emel)}">Edit</button>`:""}<button class="btn" type="button" data-a="sekat" data-e="${esc(a.emel)}">${a.aktif?"Sekat":"Aktifkan"}</button>${UV>1?`<button class="btn udel" type="button" data-a="padam" data-e="${esc(a.emel)}">Padam</button>`:""}</span>`}</div>`).join("")||'<p class="unote">Tiada akaun sepadan.</p>';
   $("ubil").textContent=UA.length+" akaun";
 }
 async function simpanAkaun(senarai){
   ucap("Menyimpan…");
-  try{const j=await panggilAkaun("akaun_simpan",senarai);UA=j.akaun;lukisAkaun();ucap(["Disimpan: "+senarai.length+" akaun.",...j.amaran].join("\n"),j.amaran.length>0);return true}
+  try{const j=await panggilAkaun("akaun_simpan",{senarai});UA=j.akaun;lukisAkaun();ucap(["Disimpan: "+senarai.length+" akaun.",...j.amaran].join("\n"),j.amaran.length>0);return true}
   catch(e){ucap(e.message,true);return false}
 }
+async function padamAkaun(emel){
+  ucap("Memadam…");
+  try{UA=(await panggilAkaun("akaun_padam",{emel})).akaun;if(UEDIT===emel)modEdit();lukisAkaun();ucap("Dipadam: "+emel)}
+  catch(e){ucap(e.message,true)}
+}
+function modEdit(a){
+  UEDIT=a?a.emel:"";
+  $("uemel").value=a?a.emel:"";$("uper").value=a?a.peranan:"sekolah";$("ukod").value=a&&a.peranan==="sekolah"?a.kod:"";$("ukod").disabled=$("uper").value!=="sekolah";
+  $("uhantar").textContent=a?"Simpan":"Tambah";$("ubatal").hidden=!a;$("uedit").textContent=a?"Mengedit: "+a.emel:"";
+}
 async function bukaAkaun(){
+  UEDIT="";
   const d=document.createElement("div");d.id="uam";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Urus Akaun");
   d.innerHTML=`<div class="ubox"><div class="uhd"><h2>Urus Akaun</h2><button class="btn" type="button" id="utut">Tutup</button></div>
-  <form class="uform" id="uform"><input id="uemel" type="email" placeholder="Emel" required aria-label="Emel"><select id="uper" aria-label="Peranan"><option value="sekolah">Sekolah</option><option value="ppd">Pegawai PPD</option><option value="super">Super Admin</option></select><input id="ukod" list="ukodl" placeholder="Kod sekolah" aria-label="Kod sekolah" autocomplete="off"><button class="btn" type="submit">Tambah</button></form>
+  <form class="uform" id="uform"><input id="uemel" type="email" placeholder="Emel" required aria-label="Emel"><select id="uper" aria-label="Peranan"><option value="sekolah">Sekolah</option><option value="ppd">Pegawai PPD</option><option value="super">Super Admin</option></select><input id="ukod" list="ukodl" placeholder="Kod sekolah" aria-label="Kod sekolah" autocomplete="off"><button class="btn" type="submit" id="uhantar">Tambah</button></form>
+  <p class="unote" id="uedit" role="status"></p><button class="btn" type="button" id="ubatal" hidden>Batal edit</button>
   <datalist id="ukodl">${(MC.pbd?MC.pbd.sek:[]).map(s=>`<option value="${esc(s.kod)}">${esc(s.nama)}</option>`).join("")}</datalist>
   <details><summary>Tambah ramai sekolah sekali gus</summary><p class="unote">Satu baris satu sekolah: emel, kemudian kod sekolah. Boleh salin dua lajur terus daripada Google Sheet.</p><textarea id="ubulk" rows="6" placeholder="bba4005@moe-dl.edu.my  BBA4005" aria-label="Senarai emel dan kod"></textarea><button class="btn" type="button" id="ubsim">Simpan semua</button></details>
   <p id="umsg" role="status"></p><input id="ucari" type="search" placeholder="Cari emel, kod atau nama sekolah" aria-label="Cari akaun"><p class="unote" id="ubil"></p><div id="ulist"></div></div>`;
@@ -1488,13 +1502,17 @@ async function bukaAkaun(){
   const tutup=()=>{d.remove();document.removeEventListener("keydown",esk);$("urus").focus()},esk=e=>{if(e.key==="Escape")tutup()};
   document.addEventListener("keydown",esk);$("utut").onclick=tutup;d.onclick=e=>{if(e.target===d)tutup()};
   $("uper").onchange=()=>{$("ukod").disabled=$("uper").value!=="sekolah"};
-  $("uform").onsubmit=async e=>{e.preventDefault();const em=$("uemel").value.trim().toLowerCase(),lama=UA.find(a=>a.emel===em);
-    if(lama&&!confirm(em+" sudah didaftarkan. Kemas kini peranan dan kodnya?"))return;
-    if(await simpanAkaun([{emel:em,peranan:$("uper").value,kod:$("ukod").value}])){$("uemel").value="";$("ukod").value=""}};
+  $("ubatal").onclick=()=>{modEdit();ucap("")};
+  $("uform").onsubmit=async e=>{e.preventDefault();const em=$("uemel").value.trim().toLowerCase(),lama=UA.find(a=>a.emel===(UEDIT||em));
+    if(!UEDIT&&lama&&!confirm(em+" sudah didaftarkan. Kemas kini peranan dan kodnya?"))return;
+    if(await simpanAkaun([{emel:em,peranan:$("uper").value,kod:$("ukod").value,aktif:lama?lama.aktif:true,lama:UEDIT}]))modEdit()};
   $("ubsim").onclick=async()=>{const l=$("ubulk").value.split("\n").map(x=>x.trim().split(/[\s,;]+/)).filter(x=>x[0]).map(x=>({emel:x[0],peranan:"sekolah",kod:x[1]||""}));
     if(!l.length)return ucap("Tampal senarai dahulu.",true);if(await simpanAkaun(l))$("ubulk").value=""};
   $("ucari").oninput=lukisAkaun;
-  $("ulist").onclick=e=>{const b=e.target.closest("[data-e]");if(!b)return;const a=UA.find(x=>x.emel===b.dataset.e);if(a.aktif&&!confirm("Sekat "+a.emel+"?"))return;simpanAkaun([{...a,aktif:!a.aktif}])};
+  $("ulist").onclick=e=>{const b=e.target.closest("[data-e]");if(!b)return;const a=UA.find(x=>x.emel===b.dataset.e);
+    if(b.dataset.a==="edit"){modEdit(a);ucap("");$("uemel").focus();return}
+    if(b.dataset.a==="padam"){if(confirm("Padam "+a.emel+"? Akaun ini tidak boleh log masuk lagi."))padamAkaun(a.emel);return}
+    if(a.aktif&&!confirm("Sekat "+a.emel+"?"))return;simpanAkaun([{...a,aktif:!a.aktif}])};
   $("uemel").focus();ucap("Memuatkan senarai…");
   try{UA=(await panggilAkaun("akaun_senarai")).akaun;lukisAkaun();ucap("")}catch(e){ucap(e.message,true)}
 }
