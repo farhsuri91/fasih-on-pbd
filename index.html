@@ -1466,7 +1466,7 @@ async function mula(){
     $("akaun").hidden=false;$("akname").textContent=SESI.emel+" · "+({super:"Super Admin",ppd:"Pegawai PPD",sekolah:"Sekolah "+SESI.kod}[SESI.peranan]||"");
   }
   await load("pbd");show();
-  if(TERHAD()&&M)$("akname").textContent=M.sek[0].nama+" · "+SESI.emel;
+  if(TERHAD()&&M)$("akname").textContent=SESI.kod+" · "+M.sek[0].nama+" · "+SESI.emel;
 }
 $("keluar").onclick=async()=>{const sid=SESI&&SESI.sid;try{await fetch(API_URL,{method:"POST",body:JSON.stringify({aksi:"keluar",sid})})}catch(e){}tamatSesi()};
 if(GATE&&!(SESI&&SESI.sid&&SESI.tamat>Date.now())){
