@@ -506,6 +506,9 @@ header{flex-wrap:nowrap}header .brand{flex:1 1 0;cursor:pointer}header h1{overfl
 .lbox{width:min(360px,100%);box-sizing:border-box;background:var(--surface);border-radius:20px;padding:24px;text-align:center}
 .lbox h2{margin:0 0 6px;font-size:19px}.lbox p{font-size:14px;color:var(--mute);line-height:1.5}
 #gbtn{display:flex;justify-content:center;min-height:44px}
+.lbox p.lorg,.lbox p.ldev{font-size:12px;line-height:1.4}
+.lbox p.lorg{margin:-4px 0 14px}
+.lbox p.ldev{margin:10px 0 0}
 .lbox .logo{width:max-content;margin:0 auto 16px;padding:8px 14px}
 .lbox .logo img{height:48px}
 @media(max-width:640px){.lbox .logo img{height:44px}}
@@ -1443,7 +1446,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ppop").hidden){
 function tamatSesi(msg){try{localStorage.removeItem(SKEY);if(msg)sessionStorage.setItem("fasih-mesej",msg)}catch(e){}location.reload()}
 function skrinMasuk(msg){
   const d=document.createElement("div");d.id="login";d.setAttribute("role","dialog");d.setAttribute("aria-label","Log masuk");
-  d.innerHTML='<div class="lbox"><h2>Dashboard FASIHonPBD</h2><p>Log masuk dengan emel rasmi yang telah didaftarkan (moe.gov.my atau DELIMa).</p><div id="gbtn"></div><p id="lmsg" role="status"></p></div>';
+  d.innerHTML='<div class="lbox"><h2>Dashboard FASIHonPBD</h2><p class="lorg">Sektor Pembelajaran, PPD Hulu Langat</p><p>Log masuk dengan emel rasmi yang telah didaftarkan (moe.gov.my atau DELIMa).</p><div id="gbtn"></div><p id="lmsg" role="status"></p><p class="ldev">Dibangunkan oleh farhsuri</p></div>';
   d.querySelector(".lbox").prepend(document.querySelector(".logo").cloneNode(true));
   document.body.appendChild(d);
   const say=t=>{$("lmsg").textContent=t};say(msg);
