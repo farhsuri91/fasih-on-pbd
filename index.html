@@ -1483,7 +1483,6 @@ async function bukaAkaun(){
   <form class="uform" id="uform"><input id="uemel" type="email" placeholder="Emel" required aria-label="Emel"><select id="uper" aria-label="Peranan"><option value="sekolah">Sekolah</option><option value="ppd">Pegawai PPD</option><option value="super">Super Admin</option></select><input id="ukod" list="ukodl" placeholder="Kod sekolah" aria-label="Kod sekolah" autocomplete="off"><button class="btn" type="submit">Tambah</button></form>
   <datalist id="ukodl">${(MC.pbd?MC.pbd.sek:[]).map(s=>`<option value="${esc(s.kod)}">${esc(s.nama)}</option>`).join("")}</datalist>
   <details><summary>Tambah ramai sekolah sekali gus</summary><p class="unote">Satu baris satu sekolah: emel, kemudian kod sekolah. Boleh salin dua lajur terus daripada Google Sheet.</p><textarea id="ubulk" rows="6" placeholder="bba4005@moe-dl.edu.my  BBA4005" aria-label="Senarai emel dan kod"></textarea><button class="btn" type="button" id="ubsim">Simpan semua</button></details>
-  <p class="unote">Jika aplikasi Google masih berstatus Testing, emel baharu juga perlu ditambah dalam Test users di Google Cloud.</p>
   <p id="umsg" role="status"></p><input id="ucari" type="search" placeholder="Cari emel, kod atau nama sekolah" aria-label="Cari akaun"><p class="unote" id="ubil"></p><div id="ulist"></div></div>`;
   document.body.appendChild(d);
   const tutup=()=>{d.remove();document.removeEventListener("keydown",esk);$("urus").focus()},esk=e=>{if(e.key==="Escape")tutup()};
