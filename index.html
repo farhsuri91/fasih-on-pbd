@@ -506,6 +506,10 @@ header{flex-wrap:nowrap}header .brand{flex:1 1 0;cursor:pointer}header h1{overfl
 .lbox{width:min(360px,100%);box-sizing:border-box;background:var(--surface);border-radius:20px;padding:24px;text-align:center}
 .lbox h2{margin:0 0 6px;font-size:19px}.lbox p{font-size:14px;color:var(--mute);line-height:1.5}
 #gbtn{display:flex;justify-content:center;min-height:44px}
+.lbox .logo{width:max-content;margin:0 auto 16px;padding:8px 14px}
+.lbox .logo img{height:48px}
+@media(max-width:640px){.lbox .logo img{height:44px}}
+:root:root .lbox .logo .ld{height:54px}
 #akaun{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 4px 10px;font-size:12.5px;color:var(--mute)}
 #akaun[hidden]{display:none}#akaun span{min-width:0;overflow-wrap:anywhere}#akaun .btn{flex:none;padding:6px 12px;font-size:12.5px}
 body.terhad #vsw,body.terhad #mrail [data-v="mp"],body.terhad [data-m="dok"]{display:none!important}
@@ -1440,6 +1444,7 @@ function tamatSesi(msg){try{localStorage.removeItem(SKEY);if(msg)sessionStorage.
 function skrinMasuk(msg){
   const d=document.createElement("div");d.id="login";d.setAttribute("role","dialog");d.setAttribute("aria-label","Log masuk");
   d.innerHTML='<div class="lbox"><h2>Dashboard FASIHonPBD</h2><p>Log masuk dengan emel rasmi yang telah didaftarkan (moe.gov.my atau DELIMa).</p><div id="gbtn"></div><p id="lmsg" role="status"></p></div>';
+  d.querySelector(".lbox").prepend(document.querySelector(".logo").cloneNode(true));
   document.body.appendChild(d);
   const say=t=>{$("lmsg").textContent=t};say(msg);
   if(location.protocol==="file:"){say("Log masuk hanya berfungsi melalui pautan web, bukan fail yang dibuka terus.");return}
