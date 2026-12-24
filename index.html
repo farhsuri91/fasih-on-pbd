@@ -1343,11 +1343,16 @@ function printHead(report,extra){
   const f=[...L,...(extra||[])].map(([a,b])=>`<div><span>${esc(a)}:</span> ${esc(b)}</div>`).join("");
   $("phd").innerHTML=`<div class="ph"><div><h1>Dashboard FASIHonPBD - PPD Hulu Langat</h1><p class="pr">${esc(report)}</p><div class="pf">${f}</div></div><div class="pm">Dicetak: ${esc(new Date().toLocaleString("ms-MY",{dateStyle:"medium",timeStyle:"short"}))}<br>Sumber: FASIHonPBD</div></div>`;
 }
+// Safari iOS menghantar "afterprint" awal dan melukis semula halaman bila orientasi ditukar,
+// jadi laporan dikekalkan sehingga pengguna menyentuh dashboard semula.
+function tamatCetak(){
+  document.body.classList.remove("pp","pl");$("phd").textContent="";$("plist").textContent="";
+  ["pointerdown","keydown"].forEach(e=>removeEventListener(e,tamatCetak,true));
+}
 function doPrint(cls){
   document.body.classList.add(cls);
-  const end=()=>{document.body.classList.remove(cls);$("phd").textContent="";$("plist").textContent="";window.removeEventListener("afterprint",end)};
-  window.addEventListener("afterprint",end);
-  setTimeout(()=>window.print(),50);
+  window.print();
+  setTimeout(()=>["pointerdown","keydown"].forEach(e=>addEventListener(e,tamatCetak,true)),0);
 }
 const dn=(c,a,t)=>c.k==="td"?t:t-a[6]; // penyebut: semua TP/gred dan lajur agregat tidak kira TD; hanya %TD kira jumlah termasuk TD
 function tpTable(title,first,items,ui,ycol){
@@ -1425,7 +1430,7 @@ function printView(){
   if(S.mod==="dok"){printHead("Dokumen");doPrint("pp");return}
   printList();
 }
-$("f-prt").onclick=()=>{fabSet(false);printView()};
+$("f-prt").onclick=()=>{fabSet(false);tamatCetak();printView()};
 $("f-top").onclick=()=>{fabSet(false);window.scrollTo({top:0})};
 
 function syncMrail(){
