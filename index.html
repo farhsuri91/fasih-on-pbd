@@ -535,6 +535,8 @@ body.terhad #vsw,body.terhad #mrail [data-v="mp"],body.terhad [data-m="dok"]{dis
 /* Cetakan sama di semua peranti: sekurang-kurangnya selebar A4 melintang dan mengisi lebar kertas.
    Jangan tetapkan lebar tetap: Safari mengecilkan halaman sendiri (sekurang-kurangnya ke 80%). */
 @media print{body{width:auto!important;min-width:1047px!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}}
+/* Diukur daripada PDF iPhone: kertas melintang dikecilkan lagi tanpa diregang, jadi susun atur perlu ~1300px */
+@media print and (orientation:landscape){html.ios body{min-width:1300px!important}}
 </style>
 </head>
 <body>
@@ -1332,6 +1334,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("#colm"))closeCols()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCols()});
 applyCols();
 /* ---------- cetak ---------- */
+if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");
 const MODN={pbd:"PBD",uasa:"UASA",kem:"Kemahiran",dok:"Dokumen"};
 function printHead(report,extra){
   const L=[],cl=x=>x.replace(" (BM + BM SJK)","");
