@@ -532,9 +532,9 @@ body.terhad #vsw,body.terhad #mrail [data-v="mp"],body.terhad [data-m="dok"]{dis
 @media screen and (max-width:520px){.urow{flex-wrap:wrap}.ubtn{margin-left:auto}}
 @media screen and (max-width:640px){.uform{grid-template-columns:1fr}}
 @media print{#akaun,#login,#uam{display:none!important}}
-/* Cetakan sama di semua peranti: lebar A4 melintang; kertas menegak dikecilkan supaya muat */
-@media print{body{width:1047px!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}}
-@media print and (orientation:portrait){body{zoom:.68}}
+/* Cetakan sama di semua peranti: sekurang-kurangnya selebar A4 melintang dan mengisi lebar kertas.
+   Jangan tetapkan lebar tetap: Safari mengecilkan halaman sendiri (sekurang-kurangnya ke 80%). */
+@media print{body{width:auto!important;min-width:1047px!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}}
 </style>
 </head>
 <body>
