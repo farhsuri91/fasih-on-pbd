@@ -506,9 +506,8 @@ header{flex-wrap:nowrap}header .brand{flex:1 1 0;cursor:pointer}header h1{overfl
 .lbox{width:min(360px,100%);box-sizing:border-box;background:var(--surface);border-radius:20px;padding:24px;text-align:center}
 .lbox h2{margin:0 0 6px;font-size:19px}.lbox p{font-size:14px;color:var(--mute);line-height:1.5}
 #gbtn{display:flex;justify-content:center;min-height:44px}
-.lbox p.lorg,.lbox p.ldev{font-size:12px;line-height:1.4}
+.lbox p.lorg{font-size:12px;line-height:1.4}
 .lbox p.lorg{margin:-4px 0 14px}
-.lbox p.ldev{margin:10px 0 0}
 .lbox .logo{width:max-content;margin:0 auto 16px;padding:8px 14px}
 .lbox .logo img{height:48px}
 @media screen and (max-width:640px){.lbox .logo img{height:44px}}
@@ -531,7 +530,16 @@ body.terhad #vsw,body.terhad #mrail [data-v="mp"],body.terhad [data-m="dok"]{dis
 .urow.off>div{opacity:.5}
 @media screen and (max-width:520px){.urow{flex-wrap:wrap}.ubtn{margin-left:auto}}
 @media screen and (max-width:640px){.uform{grid-template-columns:1fr}}
-@media print{#akaun,#login,#uam{display:none!important}}
+@media print{#akaun,#login,#uam,#bips{display:none!important}}
+/* ---------- panel BIPS ---------- */
+#bips{position:fixed;z-index:80;top:12px;right:12px;bottom:12px;width:min(430px,calc(100vw - 24px));box-sizing:border-box;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 12px 50px rgba(20,22,26,.35)}
+#bips[hidden],#bips [hidden]{display:none}
+#bips .bhd{display:flex;align-items:center;gap:6px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+#bips .bhd>div{flex:1;min-width:0}#bips h2{margin:0;font-size:16px}#bips small{display:block;font-size:12px;line-height:1.35;color:var(--mute)}
+#bips .btn{flex:none;padding:7px 12px;font-size:12.5px;white-space:nowrap}
+#bips iframe{flex:1;min-height:0;width:100%;border:0;background:var(--bg)}
+#bips .bmuat{margin:auto;padding:20px;font-size:14px;color:var(--mute)}
+@media screen and (max-width:640px){#bips{inset:0;width:auto;height:100dvh;border:0;border-radius:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}}
 /* Cetakan sama di semua peranti: sekurang-kurangnya selebar A4 melintang dan mengisi lebar kertas.
    Jangan tetapkan lebar tetap: Safari mengecilkan halaman sendiri (sekurang-kurangnya ke 80%). */
 @media print{body{width:auto!important;min-width:1047px!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}}
@@ -563,6 +571,7 @@ body.terhad #vsw,body.terhad #mrail [data-v="mp"],body.terhad [data-m="dok"]{dis
   <div class='fabm' id='fabm' role='menu'>
     <button class='fabi' role='menuitem' id='f-ref' type='button'><svg viewBox='0 0 24 24'><path d='M21 12a9 9 0 1 1-3-6.7M21 4v5h-5'/></svg><span class='spin' aria-hidden='true'></span>Muat Semula Data</button>
     <button class='fabi' role='menuitem' id='f-csv' type='button'><svg viewBox='0 0 24 24'><path d='M12 4v11M7 11l5 5 5-5M5 20h14'/></svg>Muat Turun CSV</button>
+    <button class='fabi' role='menuitem' id='f-bips' type='button'><svg viewBox='0 0 24 24' aria-hidden='true'><rect x='4' y='8' width='16' height='12' rx='3'/><path d='M12 4v4M9 16h6M9 12h.01M15 12h.01'/></svg>Tanya BIPS</button>
     <button class='fabi' role='menuitem' id='f-pan' type='button'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 0 2 2h13'/><path d='M9 8h6'/></svg>Panduan PBD</button>
     <button class='fabi' role='menuitem' id='f-prt' type='button'><svg viewBox='0 0 24 24'><path d='M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z'/></svg>PDF/Cetak</button>
     <button class='fabi' role='menuitem' id='f-top' type='button'><svg viewBox='0 0 24 24'><path d='M12 19V5M6 11l6-6 6 6'/></svg>Ke Atas</button>
@@ -1135,7 +1144,7 @@ function layout(){
   document.querySelectorAll("#mods .tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.mod));
   applyView();
   const ts=(S.mod==="dok"?DK:M);
-  $("foot").textContent=ts?"Dikemas kini: "+new Date(ts.ts).toLocaleString("ms-MY")+(S.demo?" · data contoh":" · sumber: Google Sheet"):"";
+  $("foot").textContent=ts?"Dikemas kini: "+new Date(ts.ts).toLocaleString("ms-MY")+(S.demo?" · data contoh":" · Sumber: Google Sheet")+" · Dibangunkan oleh farhsuri":"";
   if(S.err)note("Tidak dapat memuat data: "+S.err,true,true);
   else if(S.demo)note("Mod demo: data di sini hanyalah contoh. Tampal URL Apps Script pada API_URL (atas skrip) untuk menyambung ke Google Sheet anda.");
   else note("");
@@ -1529,11 +1538,50 @@ async function bukaAkaun(){
 }
 $("urus").onclick=bukaAkaun;
 
+/* ---------- panel BIPS: laman BIPS dalam iframe (asal sama), kod BIPS kekal di repo sendiri ---------- */
+const BIPS_URL="https://farhsuri91.github.io/bips/";
+const BIPS_API="https://script.google.com/macros/s/AKfycbz1YwQGG5uL3l7EzRYo_zPjgfP9zbq2MB_AkmpWR_CuvVUl5HTq-ZyUM9i2ab9PiTNx/exec",BIPS_KUNCI="bips-sesi"; // sama dengan index.html BIPS
+let bipsSedia=Promise.resolve();
+// Log masuk sekali: token Google yang sama membuka sesi BIPS. Jika gagal, panel memaparkan log masuk BIPS sendiri.
+function bipsMasuk(token){
+  bipsSedia=fetch(BIPS_API,{method:"POST",body:JSON.stringify({aksi:"masuk",token})}).then(r=>r.json()).then(j=>{
+    if(j.sid&&SESI&&j.emel===SESI.emel)localStorage.setItem(BIPS_KUNCI,JSON.stringify({sid:j.sid,emel:j.emel,tamat:Date.now()+j.tempoh*1000}))}).catch(()=>{});
+}
+function bipsSesi(){try{return JSON.parse(localStorage.getItem(BIPS_KUNCI))}catch(e){return null}}
+function bipsKeluar(){
+  const b=bipsSesi();if(!b||!SESI||b.emel!==SESI.emel)return;
+  try{localStorage.removeItem(BIPS_KUNCI)}catch(e){}
+  fetch(BIPS_API,{method:"POST",keepalive:true,body:JSON.stringify({aksi:"keluar",sid:b.sid})}).catch(()=>{});
+}
+function bipsTema(){const f=document.querySelector("#bips iframe");try{f.contentWindow.tema(isDark())}catch(e){}}
+function bipsTutup(){$("bips").hidden=true;$("fab").focus()}
+async function bipsBuka(){
+  if($("bips")){$("bips").hidden=false;$("btut").focus();return}
+  const d=document.createElement("section");d.id="bips";d.setAttribute("role","dialog");d.setAttribute("aria-labelledby","bipst");
+  d.innerHTML='<div class="bhd"><div><h2 id="bipst">Tanya BIPS</h2><small>Jangan masukkan nama atau data murid.</small></div><button class="btn" type="button" id="bbaru" hidden>Chat Baharu</button><button class="btn" type="button" id="btut">Tutup</button></div><p class="bmuat" role="status">Memuatkan BIPS…</p>';
+  document.body.appendChild(d);$("btut").onclick=bipsTutup;$("btut").focus();
+  await Promise.race([bipsSedia,new Promise(r=>setTimeout(r,8000))]);
+  const b=bipsSesi();if(b&&SESI&&b.emel!==SESI.emel)try{localStorage.removeItem(BIPS_KUNCI)}catch(e){} // sesi orang lain pada peranti sama
+  const f=document.createElement("iframe");f.title="BIPS, Bot Interaktif Pentaksiran Sekolah";f.allow="clipboard-write";f.src=BIPS_URL;f.hidden=true;
+  f.onload=()=>{
+    try{ // kemaskan paparan; jika tidak dibenarkan, BIPS dipapar seperti asal
+      const w=f.contentDocument,st=w.createElement("style");st.textContent="#app>header,#akaun{display:none!important}";w.head.appendChild(st);
+      const rs=w.getElementById("reset");if(rs){$("bbaru").hidden=false;$("bbaru").onclick=()=>rs.click()}
+      w.addEventListener("keydown",e=>{if(e.key==="Escape")bipsTutup()});
+    }catch(e){}
+    bipsTema();d.querySelector(".bmuat").hidden=true;f.hidden=false;
+  };
+  d.appendChild(f);
+}
+$("f-bips").onclick=()=>{fabSet(false);bipsBuka()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("bips")&&!$("bips").hidden&&!$("uam"))bipsTutup()});
+new MutationObserver(bipsTema).observe(root,{attributes:true,attributeFilter:["data-theme"]});mq.addEventListener("change",bipsTema);
+
 /* ---------- log masuk DELIMa ---------- */
-function tamatSesi(msg){try{localStorage.removeItem(SKEY);if(msg)sessionStorage.setItem("fasih-mesej",msg)}catch(e){}location.reload()}
+function tamatSesi(msg){bipsKeluar();try{localStorage.removeItem(SKEY);if(msg)sessionStorage.setItem("fasih-mesej",msg)}catch(e){}location.reload()}
 function skrinMasuk(msg){
   const d=document.createElement("div");d.id="login";d.setAttribute("role","dialog");d.setAttribute("aria-label","Log masuk");
-  d.innerHTML='<div class="lbox"><h2>Dashboard FASIHonPBD</h2><p class="lorg">Sektor Pembelajaran, PPD Hulu Langat</p><p>Log masuk dengan emel rasmi yang telah didaftarkan (moe.gov.my atau DELIMa).</p><div id="gbtn"></div><p id="lmsg" role="status"></p><p class="ldev">Dibangunkan oleh farhsuri</p></div>';
+  d.innerHTML='<div class="lbox"><h2>Dashboard FASIHonPBD</h2><p class="lorg">Sektor Pembelajaran, PPD Hulu Langat</p><p>Log masuk dengan emel rasmi yang telah didaftarkan (moe.gov.my atau DELIMa).</p><div id="gbtn"></div><p id="lmsg" role="status"></p></div>';
   d.querySelector(".lbox").prepend(document.querySelector(".logo").cloneNode(true));
   document.body.appendChild(d);
   const say=t=>{$("lmsg").textContent=t};say(msg);
@@ -1548,7 +1596,7 @@ function skrinMasuk(msg){
         if(j.error||!j.sid)throw new Error(j.error||"Pelayan tidak membalas dengan betul.");
         SESI={sid:j.sid,emel:j.emel,peranan:j.peranan,kod:j.kod,tamat:Date.now()+j.tempoh*1000};
         try{localStorage.setItem(SKEY,JSON.stringify(SESI))}catch(e){}
-        d.remove();mula();
+        bipsMasuk(r.credential);d.remove();mula();
       }catch(e){say(e.message||"Log masuk gagal.")}
     }});
     google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"large",text:"signin_with",width:260});
