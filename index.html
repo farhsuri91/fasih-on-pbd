@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -106,6 +106,7 @@ td{border-bottom-color:var(--line)}
 .hl .hi{border-color:var(--t6)}
 @media screen and (max-width:900px){#distp,#watchp{grid-column:1/-1}.kpis{grid-template-columns:1fr 1fr}.kpi:first-child{grid-column:1/-1}}
 @media screen and (max-width:640px){header{border-radius:22px;padding:14px 16px}}
+:root[data-theme="light"]{color-scheme:only light} /* lalai cerah, tidak ikut tetapan peranti */
 :root[data-theme="dark"]{color-scheme:dark;--bg:#18191B;--surface:#232427;--ink:#F2F3F5;--mute:#9AA0AA;--line:#34363B;--accent:#FF7A45;--t3:#59606B;--t4:#808896;--t5:#B4BAC4;--t6:#F2F3F5}
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -1479,6 +1480,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelec
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ppop").hidden){pset(false);$("pbtn").focus()}});
 /* ---------- urus akaun (super admin; disemak semula oleh pelayan) ---------- */
 let UA=[],UV=1,UEDIT="";
+const HAD_SUPER=2; // dikuatkuasakan dalam Code.gs; di sini untuk paparan sahaja
 async function panggilAkaun(aksi,data){
   const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({aksi,sid:SESI.sid,...data})}),j=await r.json();
   if(j.error==="SESI_TAMAT")tamatSesi("Sesi log masuk telah tamat. Sila log masuk semula.");
@@ -1492,7 +1494,7 @@ function lukisAkaun(){
   const q=$("ucari").value.trim().toLowerCase();
   const l=UA.filter(a=>!q||(a.emel+" "+a.kod+" "+namaSek(a.kod)+" "+a.peranan).toLowerCase().includes(q));
   $("ulist").innerHTML=l.map(a=>`<div class="urow${a.aktif?"":" off"}"><div>${esc(a.emel)}<small>${esc(({super:"Super Admin",ppd:"Pegawai PPD",sekolah:"Sekolah"}[a.peranan]||a.peranan)+(a.kod?" · "+a.kod+" "+namaSek(a.kod):"")+(a.aktif?"":" · DISEKAT"))}</small></div>${a.emel===SESI.emel?"":`<span class="ubtn">${UV>1?`<button class="btn" type="button" data-a="edit" data-e="${esc(a.emel)}">Edit</button>`:""}<button class="btn" type="button" data-a="sekat" data-e="${esc(a.emel)}">${a.aktif?"Sekat":"Aktifkan"}</button>${UV>1?`<button class="btn udel" type="button" data-a="padam" data-e="${esc(a.emel)}">Padam</button>`:""}</span>`}</div>`).join("")||'<p class="unote">Tiada akaun sepadan.</p>';
-  $("ubil").textContent=UA.length+" akaun";
+  $("ubil").textContent=UA.length+" akaun · Super Admin "+UA.filter(a=>a.peranan==="super").length+"/"+HAD_SUPER;hadSuper();
 }
 async function simpanAkaun(senarai){
   ucap("Menyimpan…");
@@ -1504,10 +1506,15 @@ async function padamAkaun(emel){
   try{UA=(await panggilAkaun("akaun_padam",{emel})).akaun;if(UEDIT===emel)modEdit();lukisAkaun();ucap("Dipadam: "+emel)}
   catch(e){ucap(e.message,true)}
 }
+function hadSuper(){
+  const o=$("uper").querySelector('[value="super"]'),e=UA.find(a=>a.emel===UEDIT),penuh=UA.filter(a=>a.peranan==="super").length>=HAD_SUPER&&!(e&&e.peranan==="super");
+  o.disabled=penuh;o.textContent=penuh?"Super Admin (penuh)":"Super Admin";
+  if(penuh&&$("uper").value==="super"){$("uper").value="sekolah";$("ukod").disabled=false}
+}
 function modEdit(a){
   UEDIT=a?a.emel:"";
   $("uemel").value=a?a.emel:"";$("uper").value=a?a.peranan:"sekolah";$("ukod").value=a&&a.peranan==="sekolah"?a.kod:"";$("ukod").disabled=$("uper").value!=="sekolah";
-  $("uhantar").textContent=a?"Simpan":"Tambah";$("ubatal").hidden=!a;$("uedit").textContent=a?"Mengedit: "+a.emel:"";
+  $("uhantar").textContent=a?"Simpan":"Tambah";$("ubatal").hidden=!a;$("uedit").textContent=a?"Mengedit: "+a.emel:"";hadSuper();
 }
 async function bukaAkaun(){
   UEDIT="";
