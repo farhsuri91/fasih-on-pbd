@@ -515,7 +515,11 @@ header{flex-wrap:nowrap}header .brand{flex:1 1 0;cursor:pointer}header h1{overfl
 :root:root .lbox .logo .ld{height:54px}
 #akaun{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 4px 10px;font-size:12.5px;color:var(--mute)}
 #akaun[hidden]{display:none}#akaun span{min-width:0;overflow-wrap:anywhere}#akaun .btn{flex:none;padding:6px 12px;font-size:12.5px}
-body.terhad #vsw,body.terhad #mrail [data-v="mp"],body.terhad [data-m="dok"]{display:none!important}
+body.terhad #vsw,body.terhad #mrail [data-v="mp"],.tiada{display:none!important}
+.mtab{font-size:13.5px;margin:8px 0}.mtab>div{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:8px;align-items:center;padding:8px 2px;border-top:1px solid var(--line)}.mtab>div:first-child{border-top:0;font-size:12.5px;font-weight:600;color:var(--mute)}
+.ubox .sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:var(--mute)}.ubox .sw input{appearance:none;-webkit-appearance:none;flex:none;width:38px;height:22px;padding:0;margin:0;border:0;border-radius:99px;background:#8A909B;position:relative;cursor:pointer;transition:background .15s}
+.ubox .sw input::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.ubox .sw input:checked{background:#1F6FEB}.ubox .sw input:checked::after{transform:translateX(16px)}.ubox .sw input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sw .on,.sw input:checked~.of{display:none}.sw input:checked~.on{display:inline;color:var(--ink);font-weight:600}
 #akaun .btn[hidden]{display:none}
 #uam{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:12px;background:rgba(10,12,16,.55)}
 .ubox{width:min(660px,100%);max-height:92vh;overflow:auto;box-sizing:border-box;background:var(--surface);border-radius:20px;padding:18px}
@@ -765,7 +769,7 @@ async function fetchJson(mod){
   let to;
   try{
     const lim=new Promise((_,rej)=>{to=setTimeout(()=>rej(new Error("Masa tamat (terlalu lama)")),90000)});
-    const run=(async()=>{const r=await fetch(GATE?API_URL:u,opt);if(!r.ok)throw new Error("Pelayan membalas "+r.status);const j=await r.json();if(j&&j.error==="SESI_TAMAT")tamatSesi("Sesi log masuk telah tamat. Sila log masuk semula.");if(j&&j.error)throw new Error(j.error);return j})();
+    const run=(async()=>{const r=await fetch(GATE?API_URL:u,opt);if(!r.ok)throw new Error("Pelayan membalas "+r.status);const j=await r.json();if(j&&j.error==="SESI_TAMAT")tamatSesi("Sesi log masuk telah tamat. Sila log masuk semula.");if(j&&j.menu)terapMenu(j.menu);if(j&&j.error)throw new Error(j.error);return j})();
     return await Promise.race([run,lim]);
   }catch(e){throw new Error(e&&e.message?e.message:"Sambungan gagal")}
   finally{clearTimeout(to)}
@@ -1179,15 +1183,29 @@ function show(){
   else if(M){buildFilters();resolve();S.page=1;render();prof()}
   layout();
 }
+/* menu mengikut peranan: ditetapkan oleh super admin dan dikuatkuasakan dalam Code.gs */
+const bolehMenu=m=>!GATE||!SESI||(SESI.menu?SESI.menu.includes(m):!(m==="dok"&&TERHAD()));
+const utama=()=>["pbd","uasa","kem","dok"].find(bolehMenu)||"pbd";
+function terapMenu(l){
+  if(l&&SESI){SESI.menu=l;try{localStorage.setItem(SKEY,JSON.stringify(SESI))}catch(e){}}
+  document.querySelectorAll("#mrail .mg,#rail .mm,#mods .tab").forEach(b=>b.classList.toggle("tiada",!bolehMenu(b.dataset.m)));
+  ["r-pan","m-pan","f-pan"].forEach(i=>$(i).classList.toggle("tiada",!bolehMenu("pan")));
+}
+// muat menu semasa; jika ia baru dimatikan, beralih ke menu pertama yang aktif
+async function muatMenu(){
+  await load(S.mod);
+  if(!bolehMenu(S.mod)){delete MC[S.mod];S.mod=utama();S.sel=-1;S.err="";if(!MC[S.mod])await load(S.mod)}
+  show();
+}
 async function setMod(mod){
+  if(!bolehMenu(mod))return;
   if(busy||mod===S.mod&&(mod==="dok"?MC.dok:MC[mod]))return;
   S.mod=mod;S.sel=-1;S.page=1;
-  if(!(mod==="dok"?MC.dok:MC[mod]))await load(mod);
-  show();
+  if(!MC[mod])await muatMenu();else show();
 }
 document.querySelectorAll("#mods .tab").forEach(b=>b.onclick=()=>setMod(b.dataset.m));
 async function reload(){
-  if(busy)return;const mod=S.mod;delete MC[mod];await load(mod);show();
+  if(busy)return;const mod=S.mod;delete MC[mod];await muatMenu();
 }
 
 /* ---------- interaksi jadual ---------- */
@@ -1452,6 +1470,7 @@ function syncMrail(){
   document.querySelectorAll("#mrail .msub .mi").forEach(b=>{const on=b.dataset.m===S.mod&&(b.dataset.v==="mp"?tMp:tSek);b.setAttribute("aria-current",on?"page":"false")});
 }
 async function go(mod,view){
+  if(!bolehMenu(mod))return;
   fabSet(false);const was=S.mod;
   S.view=view||(mod!==was?"mp":S.view);if(mod!==was)S.sel=-1;
   await setMod(mod);if(S.mod!==mod)return;
@@ -1461,8 +1480,8 @@ async function go(mod,view){
 }
 document.querySelectorAll("#vsw .tab").forEach(b=>b.onclick=()=>{if(S.mod!=="dok")setView(b.dataset.v)});
 document.querySelectorAll("#rail .mm").forEach(b=>b.onclick=()=>{setMod(b.dataset.m);window.scrollTo({top:0})});
-document.querySelector("header .brand").onclick=()=>{if(matchMedia("(max-width:900px)").matches){go("pbd","mp");window.scrollTo({top:0})}};
-document.querySelector("#mrail .mhead").onclick=()=>{go("pbd","mp");window.scrollTo({top:0});if(document.activeElement)document.activeElement.blur()};
+document.querySelector("header .brand").onclick=()=>{if(matchMedia("(max-width:900px)").matches){go(utama(),"mp");window.scrollTo({top:0})}};
+document.querySelector("#mrail .mhead").onclick=()=>{go(utama(),"mp");window.scrollTo({top:0});if(document.activeElement)document.activeElement.blur()};
 document.querySelectorAll("#mrail .mi[data-m]").forEach(b=>b.onclick=()=>{go(b.dataset.m,b.dataset.v||null);if(document.activeElement)document.activeElement.blur()});
 const pset=o=>{$("ppop").hidden=!o;$("pbtn").setAttribute("aria-expanded",o)};
 $("pbtn").onclick=()=>{fabSet(false);pset($("ppop").hidden)};
@@ -1479,14 +1498,14 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".tfp").forEach(p=>p.hidden=true);document.querySelectorAll(".tfb").forEach(x=>x.setAttribute("aria-expanded","false"))}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ppop").hidden){pset(false);$("pbtn").focus()}});
 /* ---------- urus akaun (super admin; disemak semula oleh pelayan) ---------- */
-let UA=[],UV=1,UEDIT="";
+let UA=[],UV=1,UEDIT="",UMENU=null;
 const HAD_SUPER=2; // dikuatkuasakan dalam Code.gs; di sini untuk paparan sahaja
 async function panggilAkaun(aksi,data){
   const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({aksi,sid:SESI.sid,...data})}),j=await r.json();
   if(j.error==="SESI_TAMAT")tamatSesi("Sesi log masuk telah tamat. Sila log masuk semula.");
   if(j.error)throw new Error(j.error);
   if(!j.akaun)throw new Error("Code.gs belum dikemas kini. Terapkan versi baharu.");
-  UV=j.v||1;return j;
+  UV=j.v||1;UMENU=j.menu||null;return j;
 }
 function ucap(t,err){const m=$("umsg");m.textContent=t;m.className=err?"err":""}
 function namaSek(k){const s=(MC.pbd?MC.pbd.sek:[]).find(x=>x.kod===k);return s?s.nama:""}
@@ -1495,6 +1514,16 @@ function lukisAkaun(){
   const l=UA.filter(a=>!q||(a.emel+" "+a.kod+" "+namaSek(a.kod)+" "+a.peranan).toLowerCase().includes(q));
   $("ulist").innerHTML=l.map(a=>`<div class="urow${a.aktif?"":" off"}"><div>${esc(a.emel)}<small>${esc(({super:"Super Admin",ppd:"Pegawai PPD",sekolah:"Sekolah"}[a.peranan]||a.peranan)+(a.kod?" · "+a.kod+" "+namaSek(a.kod):"")+(a.aktif?"":" · DISEKAT"))}</small></div>${a.emel===SESI.emel?"":`<span class="ubtn">${UV>1?`<button class="btn" type="button" data-a="edit" data-e="${esc(a.emel)}">Edit</button>`:""}<button class="btn" type="button" data-a="sekat" data-e="${esc(a.emel)}">${a.aktif?"Sekat":"Aktifkan"}</button>${UV>1?`<button class="btn udel" type="button" data-a="padam" data-e="${esc(a.emel)}">Padam</button>`:""}</span>`}</div>`).join("")||'<p class="unote">Tiada akaun sepadan.</p>';
   $("ubil").textContent=UA.length+" akaun · Super Admin "+UA.filter(a=>a.peranan==="super").length+"/"+HAD_SUPER;hadSuper();
+}
+const NMENU={pbd:"PBD",uasa:"UASA",kem:"Kemahiran",dok:"Dokumen",pan:"Panduan"},NPER={ppd:"Pegawai PPD",sekolah:"Sekolah"};
+function lukisMenu(){
+  $("umsim").hidden=!UMENU;
+  $("umenu").innerHTML=UMENU?`<div class="mtab"><div aria-hidden="true"><span>Menu</span>${Object.values(NPER).map(n=>`<span>${n}</span>`).join("")}</div>${Object.keys(NMENU).map(m=>`<div><span>${NMENU[m]}</span>${Object.keys(NPER).map(p=>`<label class="sw"><input type="checkbox" role="switch" data-p="${p}" data-k="${m}" aria-label="${NMENU[m]} untuk ${NPER[p]}"${UMENU[p].includes(m)?" checked":""}><span class="on">Aktif</span><span class="of">Tidak Aktif</span></label>`).join("")}</div>`).join("")}</div>`:'<p class="unote">Code.gs belum dikemas kini. Terapkan versi baharu untuk menggunakan fungsi ini.</p>';
+}
+async function simpanMenu(){
+  const menu={};for(const p in NPER)menu[p]=[...document.querySelectorAll(`#umenu [data-p="${p}"]:checked`)].map(x=>x.dataset.k);
+  ucap("Menyimpan…");
+  try{await panggilAkaun("menu_simpan",{menu});lukisMenu();ucap("Akses menu disimpan.")}catch(e){ucap(e.message,true)}
 }
 async function simpanAkaun(senarai,nota=[]){
   ucap("Menyimpan…");
@@ -1524,6 +1553,7 @@ async function bukaAkaun(){
   <p class="unote" id="uedit" role="status"></p><button class="btn" type="button" id="ubatal" hidden>Batal edit</button>
   <datalist id="ukodl">${(MC.pbd?MC.pbd.sek:[]).map(s=>`<option value="${esc(s.kod)}">${esc(s.nama)}</option>`).join("")}</datalist>
   <details><summary>Tambah ramai akaun sekali gus</summary><select id="ubper" aria-label="Peranan untuk senarai" style="margin-top:8px"><option value="sekolah">Sekolah</option><option value="ppd">Pegawai PPD</option></select><p class="unote" id="ubnota"></p><textarea id="ubulk" rows="6" aria-label="Senarai akaun"></textarea><button class="btn" type="button" id="ubsim">Simpan semua</button></details>
+  <details id="umd"><summary>Akses menu</summary><p class="unote">Pilih menu yang boleh dibuka oleh setiap peranan. Super Admin sentiasa boleh membuka semua menu.</p><div id="umenu"></div><button class="btn" type="button" id="umsim">Simpan akses menu</button></details>
   <p id="umsg" role="status"></p><input id="ucari" type="search" placeholder="Cari emel, kod atau nama sekolah" aria-label="Cari akaun"><p class="unote" id="ubil"></p><div id="ulist"></div></div>`;
   document.body.appendChild(d);
   const tutup=()=>{d.remove();document.removeEventListener("keydown",esk);$("urus").focus()},esk=e=>{if(e.key==="Escape")tutup()};
@@ -1549,13 +1579,14 @@ async function bukaAkaun(){
     if(!m.size)return ucap(["Tiada akaun untuk disimpan.",...nota].join("\n"),true);
     if(!confirm("Simpan "+m.size+" akaun sebagai "+(per==="ppd"?"Pegawai PPD":"Sekolah")+"?"+(nota.length?"\n\n"+nota[0]:"")))return;
     if(await simpanAkaun([...m.values()],nota))$("ubulk").value=""};
+  $("umsim").onclick=simpanMenu;
   $("ucari").oninput=lukisAkaun;
   $("ulist").onclick=e=>{const b=e.target.closest("[data-e]");if(!b)return;const a=UA.find(x=>x.emel===b.dataset.e);
     if(b.dataset.a==="edit"){modEdit(a);ucap("");$("uemel").focus();return}
     if(b.dataset.a==="padam"){if(confirm("Padam "+a.emel+"? Akaun ini tidak boleh log masuk lagi."))padamAkaun(a.emel);return}
     if(a.aktif&&!confirm("Sekat "+a.emel+"?"))return;simpanAkaun([{...a,aktif:!a.aktif}])};
   $("uemel").focus();ucap("Memuatkan senarai…");
-  try{UA=(await panggilAkaun("akaun_senarai")).akaun;lukisAkaun();ucap("")}catch(e){ucap(e.message,true)}
+  try{UA=(await panggilAkaun("akaun_senarai")).akaun;lukisAkaun();lukisMenu();ucap("")}catch(e){ucap(e.message,true)}
 }
 $("urus").onclick=bukaAkaun;
 
@@ -1615,7 +1646,7 @@ function skrinMasuk(msg){
       try{
         const res=await fetch(API_URL,{method:"POST",body:JSON.stringify({aksi:"masuk",token:r.credential})}),j=await res.json();
         if(j.error||!j.sid)throw new Error(j.error||"Pelayan tidak membalas dengan betul.");
-        SESI={sid:j.sid,emel:j.emel,peranan:j.peranan,kod:j.kod,tamat:Date.now()+j.tempoh*1000};
+        SESI={sid:j.sid,emel:j.emel,peranan:j.peranan,kod:j.kod,menu:j.menu,tamat:Date.now()+j.tempoh*1000};
         try{localStorage.setItem(SKEY,JSON.stringify(SESI))}catch(e){}
         bipsMasuk(r.credential);d.remove();mula();
       }catch(e){say(e.message||"Log masuk gagal.")}
@@ -1629,7 +1660,7 @@ async function mula(){
     document.body.classList.toggle("terhad",TERHAD());kunci();
     $("akaun").hidden=false;$("urus").hidden=SESI.peranan!=="super";$("akname").textContent=SESI.emel+" · "+({super:"Super Admin",ppd:"Pegawai PPD",sekolah:"Sekolah "+SESI.kod}[SESI.peranan]||"");
   }
-  await load("pbd");show();
+  terapMenu();S.mod=utama();await muatMenu();
   if(TERHAD()&&M)$("akname").textContent=SESI.kod+" · "+M.sek[0].nama+" · "+SESI.emel;
 }
 $("keluar").onclick=async()=>{const sid=SESI&&SESI.sid;try{await fetch(API_URL,{method:"POST",body:JSON.stringify({aksi:"keluar",sid})})}catch(e){}tamatSesi()};
