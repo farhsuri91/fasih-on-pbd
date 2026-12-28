@@ -1496,9 +1496,9 @@ function lukisAkaun(){
   $("ulist").innerHTML=l.map(a=>`<div class="urow${a.aktif?"":" off"}"><div>${esc(a.emel)}<small>${esc(({super:"Super Admin",ppd:"Pegawai PPD",sekolah:"Sekolah"}[a.peranan]||a.peranan)+(a.kod?" · "+a.kod+" "+namaSek(a.kod):"")+(a.aktif?"":" · DISEKAT"))}</small></div>${a.emel===SESI.emel?"":`<span class="ubtn">${UV>1?`<button class="btn" type="button" data-a="edit" data-e="${esc(a.emel)}">Edit</button>`:""}<button class="btn" type="button" data-a="sekat" data-e="${esc(a.emel)}">${a.aktif?"Sekat":"Aktifkan"}</button>${UV>1?`<button class="btn udel" type="button" data-a="padam" data-e="${esc(a.emel)}">Padam</button>`:""}</span>`}</div>`).join("")||'<p class="unote">Tiada akaun sepadan.</p>';
   $("ubil").textContent=UA.length+" akaun · Super Admin "+UA.filter(a=>a.peranan==="super").length+"/"+HAD_SUPER;hadSuper();
 }
-async function simpanAkaun(senarai){
+async function simpanAkaun(senarai,nota=[]){
   ucap("Menyimpan…");
-  try{const j=await panggilAkaun("akaun_simpan",{senarai});UA=j.akaun;lukisAkaun();ucap(["Disimpan: "+senarai.length+" akaun.",...j.amaran].join("\n"),j.amaran.length>0);return true}
+  try{const j=await panggilAkaun("akaun_simpan",{senarai});UA=j.akaun;lukisAkaun();ucap(["Disimpan: "+senarai.length+" akaun.",...nota,...j.amaran].join("\n"),j.amaran.length>0);return true}
   catch(e){ucap(e.message,true);return false}
 }
 async function padamAkaun(emel){
@@ -1523,7 +1523,7 @@ async function bukaAkaun(){
   <form class="uform" id="uform"><input id="uemel" type="email" placeholder="Emel" required aria-label="Emel"><select id="uper" aria-label="Peranan"><option value="sekolah">Sekolah</option><option value="ppd">Pegawai PPD</option><option value="super">Super Admin</option></select><input id="ukod" list="ukodl" placeholder="Kod sekolah" aria-label="Kod sekolah" autocomplete="off"><button class="btn" type="submit" id="uhantar">Tambah</button></form>
   <p class="unote" id="uedit" role="status"></p><button class="btn" type="button" id="ubatal" hidden>Batal edit</button>
   <datalist id="ukodl">${(MC.pbd?MC.pbd.sek:[]).map(s=>`<option value="${esc(s.kod)}">${esc(s.nama)}</option>`).join("")}</datalist>
-  <details><summary>Tambah ramai sekolah sekali gus</summary><p class="unote">Satu baris satu sekolah: emel, kemudian kod sekolah. Boleh salin dua lajur terus daripada Google Sheet.</p><textarea id="ubulk" rows="6" placeholder="bba4005@moe-dl.edu.my  BBA4005" aria-label="Senarai emel dan kod"></textarea><button class="btn" type="button" id="ubsim">Simpan semua</button></details>
+  <details><summary>Tambah ramai akaun sekali gus</summary><select id="ubper" aria-label="Peranan untuk senarai" style="margin-top:8px"><option value="sekolah">Sekolah</option><option value="ppd">Pegawai PPD</option></select><p class="unote" id="ubnota"></p><textarea id="ubulk" rows="6" aria-label="Senarai akaun"></textarea><button class="btn" type="button" id="ubsim">Simpan semua</button></details>
   <p id="umsg" role="status"></p><input id="ucari" type="search" placeholder="Cari emel, kod atau nama sekolah" aria-label="Cari akaun"><p class="unote" id="ubil"></p><div id="ulist"></div></div>`;
   document.body.appendChild(d);
   const tutup=()=>{d.remove();document.removeEventListener("keydown",esk);$("urus").focus()},esk=e=>{if(e.key==="Escape")tutup()};
@@ -1533,8 +1533,22 @@ async function bukaAkaun(){
   $("uform").onsubmit=async e=>{e.preventDefault();const em=$("uemel").value.trim().toLowerCase(),lama=UA.find(a=>a.emel===(UEDIT||em));
     if(!UEDIT&&lama&&!confirm(em+" sudah didaftarkan. Kemas kini peranan dan kodnya?"))return;
     if(await simpanAkaun([{emel:em,peranan:$("uper").value,kod:$("ukod").value,aktif:lama?lama.aktif:true,lama:UEDIT}]))modEdit()};
-  $("ubsim").onclick=async()=>{const l=$("ubulk").value.split("\n").map(x=>x.trim().split(/[\s,;]+/)).filter(x=>x[0]).map(x=>({emel:x[0],peranan:"sekolah",kod:x[1]||""}));
-    if(!l.length)return ucap("Tampal senarai dahulu.",true);if(await simpanAkaun(l))$("ubulk").value=""};
+  const ubper=()=>{const k=$("ubper").value==="ppd";
+    $("ubnota").textContent=k?"Tampal emel sahaja, dipisahkan koma, ruang atau baris baharu. Pegawai PPD boleh melihat data semua sekolah.":"Satu baris satu sekolah: emel, kemudian kod sekolah. Boleh salin dua lajur terus daripada Google Sheet.";
+    $("ubulk").placeholder=k?"nama.satu@moe.gov.my, nama.dua@moe.gov.my":"bba4005@moe-dl.edu.my  BBA4005"};
+  $("ubper").onchange=ubper;ubper();
+  $("ubsim").onclick=async()=>{
+    const per=$("ubper").value,teks=$("ubulk").value.toLowerCase(),pisah=x=>x.split(/[\s,;<>]+/).filter(Boolean);
+    const l=per==="ppd"?pisah(teks).map(e=>({emel:e,kod:""})):teks.split("\n").map(pisah).filter(x=>x[0]).map(x=>({emel:x[0],kod:x[1]||""}));
+    if(!l.length)return ucap("Tampal senarai dahulu.",true);
+    const salah=l.filter(x=>!x.emel.includes("@")).map(x=>x.emel);if(salah.length)return ucap("Bukan emel: "+salah.slice(0,5).join(", "),true);
+    // akaun sedia ada dengan peranan lain tidak diubah secara pukal; status sekat dikekalkan
+    const m=new Map(),langkau=new Set();
+    l.forEach(x=>{const a=UA.find(u=>u.emel===x.emel);if(a&&a.peranan!==per)langkau.add(x.emel);else m.set(x.emel,{...x,peranan:per,aktif:a?a.aktif:true})});
+    const nota=langkau.size?["Dilangkau kerana sudah ada peranan lain (guna Edit): "+[...langkau].join(", ")]:[];
+    if(!m.size)return ucap(["Tiada akaun untuk disimpan.",...nota].join("\n"),true);
+    if(!confirm("Simpan "+m.size+" akaun sebagai "+(per==="ppd"?"Pegawai PPD":"Sekolah")+"?"+(nota.length?"\n\n"+nota[0]:"")))return;
+    if(await simpanAkaun([...m.values()],nota))$("ubulk").value=""};
   $("ucari").oninput=lukisAkaun;
   $("ulist").onclick=e=>{const b=e.target.closest("[data-e]");if(!b)return;const a=UA.find(x=>x.emel===b.dataset.e);
     if(b.dataset.a==="edit"){modEdit(a);ucap("");$("uemel").focus();return}
