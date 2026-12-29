@@ -505,14 +505,14 @@ header{flex-wrap:nowrap}header .brand{flex:1 1 0;cursor:pointer}header h1{overfl
 /* ---------- log masuk ---------- */
 #login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:var(--bg)}
 .lbox{width:min(360px,100%);box-sizing:border-box;background:var(--surface);border-radius:20px;padding:24px;text-align:center}
-.lbox h2{margin:0 0 6px;font-size:19px}.lbox p{font-size:14px;color:var(--mute);line-height:1.5}
+.lbox h2{margin:0 0 6px;font-size:22px}.lbox p{font-size:14px;color:var(--mute);line-height:1.5}
 #gbtn{display:flex;justify-content:center;min-height:44px}
 .lbox p.lorg{font-size:12px;line-height:1.4}
-.lbox p.lpan{margin:0 0 8px}.lcara{margin:0 0 16px;border-radius:14px;background:var(--bg);padding:2px 14px;text-align:left;font-size:13.5px}
-.lcara div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}.lcara div+div{border-top:1px solid rgba(128,136,150,.35)}
+.lbox p.lpan{margin:0 0 8px}.lcara{margin:0 0 16px;border-radius:14px;background:var(--bg);padding:2px 14px;text-align:left;font-size:13.5px;line-height:1.3}
+.lcara div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}.lcara div+div{border-top:1px solid rgba(128,136,150,.35)}
 @media screen and (max-width:350px){#login .lbox{padding-left:14px;padding-right:14px}}
 .lcara dt{font-weight:600;color:var(--ink)}.lcara dd{margin:0;text-align:right;color:var(--ink)}.lcara span{display:block;font-size:12px;color:var(--mute)}
-.lbox p.lorg{margin:-4px 0 14px}
+.lbox p.lorg{margin:10px 0 0}.lbox p.ltag{margin:-2px 0 16px;font-size:13px;line-height:1.45;text-wrap:balance}#lmsg{margin:10px 0 0;overflow-wrap:anywhere}#lmsg:empty{display:none}
 .lbox .logo{width:max-content;margin:0 auto 16px;padding:8px 14px}
 .lbox .logo img{height:48px}
 @media screen and (max-width:640px){.lbox .logo img{height:44px}}
@@ -1637,7 +1637,7 @@ new MutationObserver(bipsTema).observe(root,{attributes:true,attributeFilter:["d
 function tamatSesi(msg){bipsKeluar();try{localStorage.removeItem(SKEY);if(msg)sessionStorage.setItem("fasih-mesej",msg)}catch(e){}location.reload()}
 function skrinMasuk(msg){
   const d=document.createElement("div");d.id="login";d.setAttribute("role","dialog");d.setAttribute("aria-label","Log masuk");
-  d.innerHTML='<div class="lbox"><h2>Dashboard FASIHonPBD</h2><p class="lorg">Sektor Pembelajaran, PPD Hulu Langat</p><p class="lpan">Guna e-mel yang telah didaftarkan:</p><dl class="lcara"><div><dt>Pegawai PPD</dt><dd>E-mel KPM<span>@moe.gov.my</span></dd></div><div><dt>Guru</dt><dd>Login DELIMa<span>@moe-dl.edu.my</span></dd></div></dl><div id="gbtn"></div><p id="lmsg" role="status"></p></div>';
+  d.innerHTML='<div class="lbox"><h2>FASIHonPBD</h2><p class="ltag">Portal paparan data pencapaian PBD, UASA dan Kemahiran murid bagi sekolah-sekolah daerah Hulu Langat.</p><p class="lpan">Guna e-mel yang telah didaftarkan:</p><dl class="lcara"><div><dt>Pegawai PPD</dt><dd>E-mel KPM<span>@moe.gov.my</span></dd></div><div><dt>Guru</dt><dd>E-mel DELIMa<span>@moe-dl.edu.my</span></dd></div></dl><div id="gbtn"></div><p id="lmsg" role="status"></p><p class="lorg">Sektor Pembelajaran, PPD Hulu Langat</p></div>';
   d.querySelector(".lbox").prepend(document.querySelector(".logo").cloneNode(true));
   document.body.appendChild(d);
   const say=t=>{$("lmsg").textContent=t};say(msg);
