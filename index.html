@@ -508,6 +508,10 @@ header{flex-wrap:nowrap}header .brand{flex:1 1 0;cursor:pointer}header h1{overfl
 .lbox h2{margin:0 0 6px;font-size:19px}.lbox p{font-size:14px;color:var(--mute);line-height:1.5}
 #gbtn{display:flex;justify-content:center;min-height:44px}
 .lbox p.lorg{font-size:12px;line-height:1.4}
+.lbox p.lpan{margin:0 0 8px}.lcara{margin:0 0 16px;border-radius:14px;background:var(--bg);padding:2px 14px;text-align:left;font-size:13.5px}
+.lcara div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}.lcara div+div{border-top:1px solid rgba(128,136,150,.35)}
+@media screen and (max-width:350px){#login .lbox{padding-left:14px;padding-right:14px}}
+.lcara dt{font-weight:600;color:var(--ink)}.lcara dd{margin:0;text-align:right;color:var(--ink)}.lcara span{display:block;font-size:12px;color:var(--mute)}
 .lbox p.lorg{margin:-4px 0 14px}
 .lbox .logo{width:max-content;margin:0 auto 16px;padding:8px 14px}
 .lbox .logo img{height:48px}
@@ -1549,12 +1553,12 @@ async function bukaAkaun(){
   UEDIT="";
   const d=document.createElement("div");d.id="uam";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Urus Akaun");
   d.innerHTML=`<div class="ubox"><div class="uhd"><h2>Urus Akaun</h2><button class="btn" type="button" id="utut">Tutup</button></div>
-  <form class="uform" id="uform"><input id="uemel" type="email" placeholder="Emel" required aria-label="Emel"><select id="uper" aria-label="Peranan"><option value="sekolah">Sekolah</option><option value="ppd">Pegawai PPD</option><option value="super">Super Admin</option></select><input id="ukod" list="ukodl" placeholder="Kod sekolah" aria-label="Kod sekolah" autocomplete="off"><button class="btn" type="submit" id="uhantar">Tambah</button></form>
+  <form class="uform" id="uform"><input id="uemel" type="email" placeholder="E-mel" required aria-label="E-mel"><select id="uper" aria-label="Peranan"><option value="sekolah">Sekolah</option><option value="ppd">Pegawai PPD</option><option value="super">Super Admin</option></select><input id="ukod" list="ukodl" placeholder="Kod sekolah" aria-label="Kod sekolah" autocomplete="off"><button class="btn" type="submit" id="uhantar">Tambah</button></form>
   <p class="unote" id="uedit" role="status"></p><button class="btn" type="button" id="ubatal" hidden>Batal edit</button>
   <datalist id="ukodl">${(MC.pbd?MC.pbd.sek:[]).map(s=>`<option value="${esc(s.kod)}">${esc(s.nama)}</option>`).join("")}</datalist>
   <details><summary>Tambah ramai akaun sekali gus</summary><select id="ubper" aria-label="Peranan untuk senarai" style="margin-top:8px"><option value="sekolah">Sekolah</option><option value="ppd">Pegawai PPD</option></select><p class="unote" id="ubnota"></p><textarea id="ubulk" rows="6" aria-label="Senarai akaun"></textarea><button class="btn" type="button" id="ubsim">Simpan semua</button></details>
   <details id="umd"><summary>Akses menu</summary><p class="unote">Pilih menu yang boleh dibuka oleh setiap peranan. Super Admin sentiasa boleh membuka semua menu.</p><div id="umenu"></div><button class="btn" type="button" id="umsim">Simpan akses menu</button></details>
-  <p id="umsg" role="status"></p><input id="ucari" type="search" placeholder="Cari emel, kod atau nama sekolah" aria-label="Cari akaun"><p class="unote" id="ubil"></p><div id="ulist"></div></div>`;
+  <p id="umsg" role="status"></p><input id="ucari" type="search" placeholder="Cari e-mel, kod atau nama sekolah" aria-label="Cari akaun"><p class="unote" id="ubil"></p><div id="ulist"></div></div>`;
   document.body.appendChild(d);
   const tutup=()=>{d.remove();document.removeEventListener("keydown",esk);$("urus").focus()},esk=e=>{if(e.key==="Escape")tutup()};
   document.addEventListener("keydown",esk);$("utut").onclick=tutup;d.onclick=e=>{if(e.target===d)tutup()};
@@ -1564,14 +1568,14 @@ async function bukaAkaun(){
     if(!UEDIT&&lama&&!confirm(em+" sudah didaftarkan. Kemas kini peranan dan kodnya?"))return;
     if(await simpanAkaun([{emel:em,peranan:$("uper").value,kod:$("ukod").value,aktif:lama?lama.aktif:true,lama:UEDIT}]))modEdit()};
   const ubper=()=>{const k=$("ubper").value==="ppd";
-    $("ubnota").textContent=k?"Tampal emel sahaja, dipisahkan koma, ruang atau baris baharu. Pegawai PPD boleh melihat data semua sekolah.":"Satu baris satu sekolah: emel, kemudian kod sekolah. Boleh salin dua lajur terus daripada Google Sheet.";
+    $("ubnota").textContent=k?"Tampal e-mel sahaja, dipisahkan koma, ruang atau baris baharu. Pegawai PPD boleh melihat data semua sekolah.":"Satu baris satu sekolah: e-mel, kemudian kod sekolah. Boleh salin dua lajur terus daripada Google Sheet.";
     $("ubulk").placeholder=k?"nama.satu@moe.gov.my, nama.dua@moe.gov.my":"bba4005@moe-dl.edu.my  BBA4005"};
   $("ubper").onchange=ubper;ubper();
   $("ubsim").onclick=async()=>{
     const per=$("ubper").value,teks=$("ubulk").value.toLowerCase(),pisah=x=>x.split(/[\s,;<>]+/).filter(Boolean);
     const l=per==="ppd"?pisah(teks).map(e=>({emel:e,kod:""})):teks.split("\n").map(pisah).filter(x=>x[0]).map(x=>({emel:x[0],kod:x[1]||""}));
     if(!l.length)return ucap("Tampal senarai dahulu.",true);
-    const salah=l.filter(x=>!x.emel.includes("@")).map(x=>x.emel);if(salah.length)return ucap("Bukan emel: "+salah.slice(0,5).join(", "),true);
+    const salah=l.filter(x=>!x.emel.includes("@")).map(x=>x.emel);if(salah.length)return ucap("Bukan e-mel: "+salah.slice(0,5).join(", "),true);
     // akaun sedia ada dengan peranan lain tidak diubah secara pukal; status sekat dikekalkan
     const m=new Map(),langkau=new Set();
     l.forEach(x=>{const a=UA.find(u=>u.emel===x.emel);if(a&&a.peranan!==per)langkau.add(x.emel);else m.set(x.emel,{...x,peranan:per,aktif:a?a.aktif:true})});
@@ -1633,7 +1637,7 @@ new MutationObserver(bipsTema).observe(root,{attributes:true,attributeFilter:["d
 function tamatSesi(msg){bipsKeluar();try{localStorage.removeItem(SKEY);if(msg)sessionStorage.setItem("fasih-mesej",msg)}catch(e){}location.reload()}
 function skrinMasuk(msg){
   const d=document.createElement("div");d.id="login";d.setAttribute("role","dialog");d.setAttribute("aria-label","Log masuk");
-  d.innerHTML='<div class="lbox"><h2>Dashboard FASIHonPBD</h2><p class="lorg">Sektor Pembelajaran, PPD Hulu Langat</p><p>Log masuk dengan emel rasmi yang telah didaftarkan (moe.gov.my atau DELIMa).</p><div id="gbtn"></div><p id="lmsg" role="status"></p></div>';
+  d.innerHTML='<div class="lbox"><h2>Dashboard FASIHonPBD</h2><p class="lorg">Sektor Pembelajaran, PPD Hulu Langat</p><p class="lpan">Guna e-mel yang telah didaftarkan:</p><dl class="lcara"><div><dt>Pegawai PPD</dt><dd>E-mel KPM<span>@moe.gov.my</span></dd></div><div><dt>Guru</dt><dd>Login DELIMa<span>@moe-dl.edu.my</span></dd></div></dl><div id="gbtn"></div><p id="lmsg" role="status"></p></div>';
   d.querySelector(".lbox").prepend(document.querySelector(".logo").cloneNode(true));
   document.body.appendChild(d);
   const say=t=>{$("lmsg").textContent=t};say(msg);
