@@ -205,6 +205,8 @@ body.loading #f-ref .spin{display:inline-block}
 header .tabs{max-width:100%}
 .note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 18px;border-radius:18px;background:color-mix(in srgb,var(--accent) 13%,var(--surface));font-size:13.5px;font-weight:600}
 .note.err{background:color-mix(in srgb,var(--t1) 16%,var(--surface))}
+.nota{margin:-10px 0 0;padding:10px 18px;border-radius:18px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--ink);font-size:13px;line-height:1.5}
+.ph .nota{margin-top:8px;padding:6px 10px;border:1px solid #1F6FEB;border-radius:6px;background:none;color:inherit;font-size:11px}
 .flp{padding:14px 18px}
 .flp .filters{gap:10px 12px}
 .fs{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
@@ -624,6 +626,8 @@ body.terhad #vsw,body.terhad #mrail [data-v="mp"],.tiada{display:none!important}
 
 <section class="panel flp pv" id="flp" aria-label="Penapis data"><div class="filters" id="fl"></div></section>
 
+<p class="nota" id="nota" hidden></p>
+
 <section class="kpis pv" id="kpis"></section>
 
 <section class="panel pv" id="tpg" aria-label="Graf peratus pencapaian"></section>
@@ -745,6 +749,12 @@ const fmt=n=>Number(n).toLocaleString('ms-MY');
 const UP=/^(SK|SM|SMK|SJK|SMKA|SMA|SMAP|SAM|SBP|MRSM|PPKI|II|III|IV|DLP|TP|BM|BI|KAFA|TD)$/;
 const nice=s=>String(s).split(' ').map(w=>{if(!w)return w;const u=w.toUpperCase();if(UP.test(u)||/[()&]/.test(w))return u;return w.toLowerCase().replace(/(^|[-\/])([a-z])/g,(m,a,b)=>a+b.toUpperCase())}).join(' ');
 const ORD=["PERALIHAN","TAHUN SATU","TAHUN DUA","TAHUN TIGA","TAHUN EMPAT","TAHUN LIMA","TAHUN ENAM","TINGKATAN SATU","TINGKATAN DUA","TINGKATAN TIGA","TINGKATAN EMPAT","TINGKATAN LIMA"];
+// Nota mengikut modul dan sesi: keluar di bawah penapis dan dalam cetakan. Buang barisnya bila tidak lagi diperlukan.
+const NOTA={
+  pbd:{"AKHIR 2026":"Data AKHIR 2026 adalah sementara daripada SPPB dan belum diasingkan mengikut DLP. Data akan dikemas kini sebaik sahaja data JPN Selangor diterima."},
+  uasa:{"2026":"UASA 2026 tidak termasuk Bahasa Melayu, Bahasa Inggeris, Matematik, Sains, Bahasa Cina SJK dan Bahasa Tamil SJK bagi Tahun 4. Skor mata pelajaran ini direkod dalam SBPPA melalui Matrik Pembelajaran Tahun 4."}
+};
+const nota=()=>{const t=M&&S.mod!=="dok"&&(NOTA[S.mod]||{})[FV[S.mod].SESI];return t?"<b>Nota:</b> "+esc(t):""};
 const DL={SESI:"Sesi",THN_TING:"Tahun / Tingkatan",MP:"Mata Pelajaran",KET_DLP:"DLP",KEMAHIRAN:"Kemahiran"};
 const PBDN=["TP1 Tahu","TP2 Tahu dan Faham","TP3 Tahu, Faham dan Boleh Buat","TP4 Tahu, Faham dan Boleh Buat dengan Beradab","TP5 Tahu, Faham dan Boleh Buat dengan Beradab Terpuji","TP6 Tahu, Faham dan Boleh Buat dengan Beradab Mithali","TD Tidak Ditaksir"];
 const PBDC=["--t1","--t2","--t3","--t4","--t5","--t6","--td"];
@@ -1166,6 +1176,7 @@ function applyView(){
   kunci();
   const has=S.mod!=="dok"&&!!M,sk=S.view==="sek",sel=S.sel>=0;
   const vis=(id,on)=>{$(id).hidden=!(has&&on)};
+  const nt=nota();$("nota").innerHTML=nt;vis("nota",!!nt);
   vis("flp",true);vis("kpis",!sk||sel);vis("tpg",!sk||sel);vis("watchp",sk&&!sel);vis("tabp",!sk||!sel);
   if(S.poFor!==S.sel){S.po=false;S.poFor=S.sel}
   vis("sktp",sk&&sel);vis("profbar",sk&&sel);$("profil").hidden=!(has&&sk&&sel&&S.po);
@@ -1380,7 +1391,7 @@ function printHead(report,extra){
     const a=fvLabs(d.n),core=d.n==="THN_TING"||d.n==="MP";
     if(core||a.length)L.push([(DL[d.n]||d.n).replace(" / ","/"),a.length?a.map(cl).join(", "):"Semua"])});
   const f=[...L,...(extra||[])].map(([a,b])=>`<div><span>${esc(a)}:</span> ${esc(b)}</div>`).join("");
-  $("phd").innerHTML=`<div class="ph"><div><h1>FASIHonPBD - PPD Hulu Langat</h1><p class="pr">${esc(report)}</p><div class="pf">${f}</div></div><div class="pm">Dicetak: ${esc(new Date().toLocaleString("ms-MY",{dateStyle:"medium",timeStyle:"short"}))}<br>Sumber: FASIHonPBD</div></div>`;
+  $("phd").innerHTML=`<div class="ph"><div><h1>FASIHonPBD - PPD Hulu Langat</h1><p class="pr">${esc(report)}</p><div class="pf">${f}</div>${nota()?`<p class="nota">${nota()}</p>`:""}</div><div class="pm">Dicetak: ${esc(new Date().toLocaleString("ms-MY",{dateStyle:"medium",timeStyle:"short"}))}<br>Sumber: FASIHonPBD</div></div>`;
 }
 // Safari iOS menghantar "afterprint" awal dan melukis semula halaman bila orientasi ditukar,
 // jadi laporan dikekalkan sehingga pengguna menyentuh dashboard semula.
